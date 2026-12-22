@@ -35,8 +35,8 @@ namespace Tests.Uniform
             var response = await polling.OnCompositionsPublishedAsync(CreateRequestSince(DateTime.UtcNow.AddYears(-10)));
 
             Assert.IsTrue(response.FlyBird);
-            Assert.IsTrue(response.Result!.Items.All(composition => !string.IsNullOrEmpty(composition.Id) && !string.IsNullOrEmpty(composition.Name)));
-            Console.WriteLine($"Published compositions: {response.Result.TotalCount}");
+            Assert.IsTrue(response.Result!.All(composition => !string.IsNullOrEmpty(composition.Id) && !string.IsNullOrEmpty(composition.Name)));
+            Console.WriteLine($"Published compositions: {response.Result.Count}");
         }
 
         [TestMethod]
@@ -49,8 +49,8 @@ namespace Tests.Uniform
                 new CompositionFilters { State = "0" });
 
             Assert.IsTrue(response.FlyBird);
-            Assert.IsTrue(response.Result!.Items.All(composition => !string.IsNullOrEmpty(composition.Id) && !string.IsNullOrEmpty(composition.Name)));
-            Console.WriteLine($"Updated draft compositions: {response.Result.TotalCount}");
+            Assert.IsTrue(response.Result!.All(composition => !string.IsNullOrEmpty(composition.Id) && !string.IsNullOrEmpty(composition.Name)));
+            Console.WriteLine($"Updated draft compositions: {response.Result.Count}");
         }
     }
 }

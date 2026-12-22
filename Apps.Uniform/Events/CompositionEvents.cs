@@ -2,6 +2,7 @@
 using Apps.Uniform.Events.Models;
 using Apps.Uniform.Models.Dtos.Compositions;
 using Apps.Uniform.Models.Responses.Compositions;
+using Blackbird.Applications.Sdk.Common;
 using Blackbird.Applications.Sdk.Common.Invocation;
 using Blackbird.Applications.Sdk.Common.Polling;
 using Newtonsoft.Json;
@@ -14,8 +15,8 @@ public class CompositionEvents(InvocationContext invocationContext) : Invocable(
     private const int PageLimit = 150;
     private const string PublishedState = "64";
     
-    [PollingEvent("On compositions created", Description = "Polling event that periodically checks for newly created compositions")]
-    public async Task<PollingEventResponse<DateMemory, SearchCompositionsResponse>> OnCompositionsCreatedAsync(
+    [PollingEvent("On composition created", Description = "Periodically checks for newly created compositions. Each composition starts its own flight"), MultipleEvents]
+    public async Task<PollingEventResponse<DateMemory, List<CompositionResponse>>> OnCompositionsCreatedAsync(
         PollingEventRequest<DateMemory> request,
         [PollingEventParameter] CompositionFilters filters)
     {
@@ -26,8 +27,8 @@ public class CompositionEvents(InvocationContext invocationContext) : Invocable(
             c => c.CreatedAt > request.Memory!.LastPollingTime);
     }
 
-    [PollingEvent("On compositions published", Description = "Triggered when published compositions")]
-    public async Task<PollingEventResponse<DateMemory, SearchCompositionsResponse>> OnCompositionsPublishedAsync(
+    [PollingEvent("On composition published", Description = "Periodically checks for newly published or updated published compositions. Each composition starts its own flight"), MultipleEvents]
+    public async Task<PollingEventResponse<DateMemory, List<CompositionResponse>>> OnCompositionsPublishedAsync(
          PollingEventRequest<DateMemory> request)
     {
         if (request.Memory == null)
@@ -51,18 +52,14 @@ public class CompositionEvents(InvocationContext invocationContext) : Invocable(
 
         return new()
         {
-            Result = new SearchCompositionsResponse
-            {
-                Items = items,
-                TotalCount = items.Count
-            },
+            Result = items,
             FlyBird = items.Count > 0,
             Memory = new DateMemory { LastPollingTime = pollStartTime }
         };
     }
 
-    [PollingEvent("On compositions updated", Description = "Polling event that periodically checks for updated compositions")]
-    public async Task<PollingEventResponse<DateMemory, SearchCompositionsResponse>> OnCompositionsUpdatedAsync(
+    [PollingEvent("On composition updated", Description = "Periodically checks for updated compositions. Each composition starts its own flight"), MultipleEvents]
+    public async Task<PollingEventResponse<DateMemory, List<CompositionResponse>>> OnCompositionsUpdatedAsync(
         PollingEventRequest<DateMemory> request,
         [PollingEventParameter] CompositionFilters filters)
     {
@@ -73,7 +70,7 @@ public class CompositionEvents(InvocationContext invocationContext) : Invocable(
             c => c.UpdatedAt.HasValue && c.UpdatedAt.Value > request.Memory!.LastPollingTime);
     }
 
-    private async Task<PollingEventResponse<DateMemory, SearchCompositionsResponse>> ProcessPollingRequestAsync(
+    private async Task<PollingEventResponse<DateMemory, List<CompositionResponse>>> ProcessPollingRequestAsync(
         PollingEventRequest<DateMemory> request,
         string state,
         string orderBy,
@@ -93,7 +90,7 @@ public class CompositionEvents(InvocationContext invocationContext) : Invocable(
         return CreateSuccessResponse(filteredCompositions);
     }
 
-    private static PollingEventResponse<DateMemory, SearchCompositionsResponse> CreateInitialResponse()
+    private static PollingEventResponse<DateMemory, List<CompositionResponse>> CreateInitialResponse()
     {
         return new()
         {
@@ -145,16 +142,12 @@ public class CompositionEvents(InvocationContext invocationContext) : Invocable(
         return dto?.Compositions ?? new List<CompositionDto>();
     }
 
-    private static PollingEventResponse<DateMemory, SearchCompositionsResponse> CreateSuccessResponse(
+    private static PollingEventResponse<DateMemory, List<CompositionResponse>> CreateSuccessResponse(
         List<CompositionResponse> compositions)
     {
         return new()
         {
-            Result = new SearchCompositionsResponse
-            {
-                Items = compositions,
-                TotalCount = compositions.Count
-            },
+            Result = compositions,
             FlyBird = compositions.Count > 0,
             Memory = new DateMemory
             {
