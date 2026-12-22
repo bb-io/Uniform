@@ -71,15 +71,15 @@ More details can be found in the [Uniform documentation](https://docs.uniform.ap
 
 ### Entry Events
 
-- **On entries created**: Polling event that periodically checks for newly created entries
-- **On entries updated**: Polling event that periodically checks for updated entries
-- **On entries published**: Polling event that periodically checks for newly published or updated published entries
+- **On entry created**: Periodically checks for newly created entries. Each entry starts its own flight
+- **On entry updated**: Periodically checks for updated entries. Each entry starts its own flight
+- **On entry published**: Periodically checks for newly published or updated published entries. Each entry starts its own flight
 
 ### Composition Events
 
-- **On compositions created**: Polling event that periodically checks for newly created compositions
-- **On compositions updated**: Polling event that periodically checks for updated compositions
-- **On compositions published**: Polling event that periodically checks for newly published or updated published compositions 
+- **On composition created**: Periodically checks for newly created compositions. Each composition starts its own flight
+- **On composition updated**: Periodically checks for updated compositions. Each composition starts its own flight
+- **On composition published**: Periodically checks for newly published or updated published compositions. Each composition starts its own flight
 
 ## Feedback
 

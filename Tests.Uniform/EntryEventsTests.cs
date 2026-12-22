@@ -60,7 +60,7 @@ public class EntryEventsTests : TestBase
         Assert.IsNotNull(response.Result);
         
         PrintObject(response);
-        Console.WriteLine($"Found {response.Result.TotalCount} new entries");
+        Console.WriteLine($"Found {response.Result.Count} new entries");
     }
     
     [TestMethod]
@@ -85,7 +85,7 @@ public class EntryEventsTests : TestBase
         Assert.IsNotNull(response.Result);
         
         PrintObject(response);
-        Console.WriteLine($"Found {response.Result.TotalCount} new entries");
+        Console.WriteLine($"Found {response.Result.Count} new entries");
     }
 
     [TestMethod]
@@ -114,7 +114,7 @@ public class EntryEventsTests : TestBase
         Assert.IsNotNull(response.Result);
         
         PrintObject(response);
-        Console.WriteLine($"Found {response.Result.TotalCount} updated entries");
+        Console.WriteLine($"Found {response.Result.Count} updated entries");
     }
 
     [TestMethod]
@@ -139,7 +139,7 @@ public class EntryEventsTests : TestBase
         Assert.IsNotNull(response.Result);
         
         PrintObject(response);
-        Console.WriteLine($"Found {response.Result.TotalCount} published entries");
+        Console.WriteLine($"Found {response.Result.Count} published entries");
     }
 
     [TestMethod]
@@ -165,6 +165,6 @@ public class EntryEventsTests : TestBase
         Assert.IsNotNull(response.Result);
         
         PrintObject(response);
-        Console.WriteLine($"Found {response.Result.TotalCount} new draft entries");
+        Console.WriteLine($"Found {response.Result.Count} new draft entries");
     }
 }

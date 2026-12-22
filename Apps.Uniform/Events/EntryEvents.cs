@@ -2,6 +2,7 @@
 using Apps.Uniform.Models.Dtos.Entries;
 using Apps.Uniform.Models.Responses.Entries;
 using Blackbird.Applications.SDK.Blueprints;
+using Blackbird.Applications.Sdk.Common;
 using Blackbird.Applications.Sdk.Common.Invocation;
 using Blackbird.Applications.Sdk.Common.Polling;
 using Newtonsoft.Json;
@@ -14,8 +15,8 @@ public class EntryEvents(InvocationContext invocationContext) : Invocable(invoca
 {
     private const int PageLimit = 150;
     
-    [PollingEvent("On entries created", Description = "Polling event that periodically checks for newly created entries")]
-    public async Task<PollingEventResponse<DateMemory, PollingSearchEntriesResponse>> OnEntriesCreatedAsync(
+    [PollingEvent("On entry created", Description = "Periodically checks for newly created entries. Each entry starts its own flight"), MultipleEvents]
+    public async Task<PollingEventResponse<DateMemory, List<PollingEntryResponse>>> OnEntriesCreatedAsync(
         PollingEventRequest<DateMemory> request,
         [PollingEventParameter] EntryFilters filters)
     {
@@ -26,8 +27,8 @@ public class EntryEvents(InvocationContext invocationContext) : Invocable(invoca
             e => e.CreatedAt > request.Memory!.LastPollingTime);
     }
 
-    [PollingEvent("On entries updated", Description = "Polling event that periodically checks for updated entries")]
-    public async Task<PollingEventResponse<DateMemory, PollingSearchEntriesResponse>> OnEntriesUpdatedAsync(
+    [PollingEvent("On entry updated", Description = "Periodically checks for updated entries. Each entry starts its own flight"), MultipleEvents]
+    public async Task<PollingEventResponse<DateMemory, List<PollingEntryResponse>>> OnEntriesUpdatedAsync(
         PollingEventRequest<DateMemory> request,
         [PollingEventParameter] EntryFilters filters)
     {
@@ -38,9 +39,9 @@ public class EntryEvents(InvocationContext invocationContext) : Invocable(invoca
             e => e.UpdatedAt.HasValue && e.UpdatedAt.Value > request.Memory!.LastPollingTime);
     }
 
-    [PollingEvent("On entries published", Description = "Polling event that periodically checks for newly published or updated published entries")]
-    [BlueprintEventDefinition(BlueprintEvent.ContentCreatedOrUpdatedMultiple)]
-    public async Task<PollingEventResponse<DateMemory, PollingSearchEntriesResponse>> OnEntriesPublishedAsync(
+    [PollingEvent("On entry published", Description = "Periodically checks for newly published or updated published entries. Each entry starts its own flight"), MultipleEvents]
+    [BlueprintEventDefinition(BlueprintEvent.ContentCreatedOrUpdated)]
+    public async Task<PollingEventResponse<DateMemory, List<PollingEntryResponse>>> OnEntriesPublishedAsync(
         PollingEventRequest<DateMemory> request)
     {
         if (request.Memory == null)
@@ -77,7 +78,7 @@ public class EntryEvents(InvocationContext invocationContext) : Invocable(invoca
         return CreateSuccessResponse(distinctEntries);
     }
 
-    private async Task<PollingEventResponse<DateMemory, PollingSearchEntriesResponse>> ProcessPollingRequestAsync(
+    private async Task<PollingEventResponse<DateMemory, List<PollingEntryResponse>>> ProcessPollingRequestAsync(
         PollingEventRequest<DateMemory> request,
         string state,
         string orderBy,
@@ -112,7 +113,7 @@ public class EntryEvents(InvocationContext invocationContext) : Invocable(invoca
         return entriesDto?.Entries ?? new List<EntryDto>();
     }
 
-    private static PollingEventResponse<DateMemory, PollingSearchEntriesResponse> CreateInitialResponse()
+    private static PollingEventResponse<DateMemory, List<PollingEntryResponse>> CreateInitialResponse()
     {
         return new()
         {
@@ -125,12 +126,12 @@ public class EntryEvents(InvocationContext invocationContext) : Invocable(invoca
         };
     }
 
-    private static PollingEventResponse<DateMemory, PollingSearchEntriesResponse> CreateSuccessResponse(
+    private static PollingEventResponse<DateMemory, List<PollingEntryResponse>> CreateSuccessResponse(
         List<PollingEntryResponse> entries)
     {
         return new()
         {
-            Result = new PollingSearchEntriesResponse(entries.ToList(), entries.Count),
+            Result = entries,
             FlyBird = entries.Count > 0,
             Memory = new DateMemory
             {
